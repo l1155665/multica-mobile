@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application' version '8.5.2'
+    id 'org.jetbrains.kotlin.android' version '1.9.24'
+}
+
+def addressHint = providers.gradleProperty('multicaAddressHint').orElse('https://').get()
+if (!(addressHint == 'https://' || addressHint ==~ /https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?\/?/)) {
+    throw new GradleException('multicaAddressHint must be an HTTPS origin without credentials or a path.')
+}
+
+android {
+    namespace 'app.multica.shell'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.multica.shell'
+        minSdk 26
+        targetSdk 34
+        versionCode 4
+        versionName '1.1.0'
+        resValue 'string', 'address_hint', addressHint
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions.jvmTarget = '17'
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    testImplementation 'junit:junit:4.13.2'
+}

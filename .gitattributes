@@ -1,0 +1,5 @@
+*.patch -text
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.png binary
+*.jar binary
