@@ -55,7 +55,6 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var heading: TextView
     private lateinit var settings: Button
-    private lateinit var refreshButton: Button
     private lateinit var uploads: Uploads
     private lateinit var downloads: Downloads
     private var panel: View? = null
@@ -89,8 +88,6 @@ class MainActivity : Activity() {
         }
         heading = label(R.string.app_name, 20, bold = true)
         toolbar.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
-        refreshButton = button(R.string.refresh, ::reload)
-        toolbar.addView(refreshButton)
         settings = button(R.string.settings) {
             if (panel != null) closeSettings()
             else confirmIfPageUnready(R.string.settings_during_load, R.string.open_settings, ::showSettings)
@@ -146,14 +143,16 @@ class MainActivity : Activity() {
             backgroundTintList = ColorStateList.valueOf(TEAL)
             setTextColor(Color.WHITE)
         }, spaced(16))
-        if (existing != null) form.addView(button(R.string.clear_data, ::confirmClear).apply {
-            setTextColor(0xff9f1239.toInt())
-        }, spaced(24))
+        if (existing != null) {
+            form.addView(button(R.string.refresh) { confirmReload(fromSettings = true) }, spaced(16))
+            form.addView(button(R.string.clear_data, ::confirmClear).apply {
+                setTextColor(0xff9f1239.toInt())
+            }, spaced(24))
+        }
         displayPanel(form)
         heading.setText(if (existing == null) R.string.app_name else R.string.settings)
         settings.setText(R.string.return_to_page)
         settings.visibility = if (existing == null) View.GONE else View.VISIBLE
-        refreshButton.visibility = View.GONE
         edit.clearFocus()
     }
 
@@ -180,7 +179,6 @@ class MainActivity : Activity() {
         heading.setText(R.string.app_name)
         settings.setText(R.string.settings)
         settings.visibility = View.VISIBLE
-        refreshButton.visibility = View.VISIBLE
     }
 
     private fun openHome(target: ServerAddress, resumeUrl: String? = null) {
@@ -451,7 +449,6 @@ class MainActivity : Activity() {
         disposeWeb()
         displayPanel(column().apply { addView(label(R.string.clear_progress, 18, bold = true)) })
         settings.visibility = View.GONE
-        refreshButton.visibility = View.GONE
         val authCleared = authStore.clear()
         WebViewDatabase.getInstance(this).apply { clearHttpAuthUsernamePassword(); clearFormData() }
         WebStorage.getInstance().deleteAllData()
@@ -481,6 +478,27 @@ class MainActivity : Activity() {
     private fun canUsePage() = !clearPending && panel == null &&
         ServerAddress.originOf(web?.url) == address?.origin && web != null && error == null
 
+    private fun confirmReload(fromSettings: Boolean) {
+        if (clearPending || isFinishing || navigationDialog != null) return
+        val currentPanel = panel
+        val currentWeb = web
+        val currentError = error
+        val currentAddress = address ?: return
+        val dialog = AlertDialog.Builder(this)
+            .setMessage(R.string.reload_warning)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.reload_confirm) { _, _ ->
+                if (!clearPending && !isFinishing && panel === currentPanel && web === currentWeb &&
+                    address == currentAddress && (fromSettings || error === currentError)) {
+                    if (fromSettings) closeSettings()
+                    reload()
+                }
+            }.create()
+        dialog.setOnDismissListener { navigationDialog = null }
+        navigationDialog = dialog
+        dialog.show()
+    }
+
     private fun reload() {
         if (clearPending || panel != null) return
         tried.clear()
@@ -506,7 +524,7 @@ class MainActivity : Activity() {
         val box = column().apply {
             setBackgroundColor(SURFACE)
             addView(label(message, 18, bold = true))
-            addView(button(R.string.retry, ::reload), spaced(16))
+            addView(button(R.string.retry) { confirmReload(fromSettings = false) }, spaced(16))
         }
         val wrapper = ScrollView(this).apply { setBackgroundColor(SURFACE); addView(box) }
         webFrame.addView(wrapper, FrameLayout.LayoutParams(-1, -1))

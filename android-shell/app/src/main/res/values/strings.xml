@@ -3,7 +3,9 @@
     <string name="app_name">Multica</string>
     <string name="settings">设置</string>
     <string name="return_to_page">返回网页</string>
-    <string name="refresh">刷新</string>
+    <string name="refresh">重新加载网页</string>
+    <string name="reload_warning">重新加载会打开当前网页。未发送的内容可能丢失，确认重新加载吗？</string>
+    <string name="reload_confirm">确认重新加载</string>
     <string name="retry">重试</string>
     <string name="back_during_load">当前网页尚未就绪。继续等待，还是离开当前网页？</string>
     <string name="settings_during_load">当前网页尚未就绪。确定要打开服务器设置吗？</string>

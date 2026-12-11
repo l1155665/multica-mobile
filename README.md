@@ -3,7 +3,7 @@
 本项目提供一套面向自托管场景的 **Multica 竖屏网页适配补丁** 与配套 **Android WebView 外壳**，帮助团队在手机竖屏浏览器或轻量 Android 壳中直接查看收件箱、处理任务、回复评论、上传附件以及创建任务。
 
 > **与上游项目的关系说明**  
-> 上游 [Multica](https://github.com/multica-ai/multica) `v0.14.0` 的 `apps/mobile` 目录已包含基于 Expo / React Native 的 iOS 客户端源码。本项目面向自托管场景，提供**竖屏网页适配和 Android WebView 外壳**（基于上游 `v0.14.0` 的网页竖屏补丁与 Android `1.1.0` 外壳），供 Multica 原作者及有手机竖屏访问需求的自托管用户参考和复用。
+> 上游 [Multica](https://github.com/multica-ai/multica) `v0.14.0` 的 `apps/mobile` 目录已包含基于 Expo / React Native 的 iOS 客户端源码。本项目面向自托管场景，提供**竖屏网页适配和 Android WebView 外壳**（基于上游 `v0.14.0` 的网页竖屏补丁与 Android `1.2.0` 外壳），供 Multica 原作者及有手机竖屏访问需求的自托管用户参考和复用。
 
 ---
 
@@ -21,12 +21,13 @@
 
 ### 2. Android WebView 外壳（`android-shell/`）
 
-源码版本为 `1.1.0`（`versionCode=4`），定位为面向自托管 HTTPS 站点的轻量容器（`minSdk 26` / Android 8.0+，`targetSdk 34`）：
+源码版本为 `1.2.0`（`versionCode=5`），定位为面向自托管 HTTPS 站点的轻量容器（`minSdk 26` / Android 8.0+，`targetSdk 34`）：
 
 - **不预置任何服务器地址**：安装包不硬编码或自动连接任何默认服务端，首次启动由用户手动填写自己的 `https://` 地址。
 - **安全边界**：仅声明 `INTERNET` 权限，禁用明文 HTTP/WS 与混合内容，遇 SSL 证书异常立即拦截；非同源链接交由系统浏览器打开。
 - **可选 Basic Auth 加密保存**：若自托管网关前挂有 HTTP Basic Auth，可弹出验证框并选择使用 Android KeyStore（`AES/GCM/NoPadding`）加密保存于本机。
 - **原生附件与登录数据清理**：支持调用相册、系统文件选择器与相机拍照上传，支持附件打开/另存为；支持清除本地保存的 Basic Auth 凭据、Cookie、表单与网页缓存/存储，并在 Android 9（API 28）及以上切换 WebView 数据目录后关闭应用（已填写的服务器地址保留）。
+- **重新加载前确认**：整页重载在「设置 → 重新加载网页」，页面加载出错后点「重试」也会先确认。主页面还没加载好时，按系统返回键或打开「设置」前会先确认。
 
 ---
 
@@ -92,6 +93,4 @@
 
 - **上游软件与品牌条款**：`web-patches/` 中的界面补丁派生自 Multica 界面代码，`android-shell/` 中的应用图标来自 Multica 官方资源。上游 `v0.14.0` 的完整 [LICENSE](docs/third-party/multica/LICENSE)（Multica License，包含 Part I 附加条款与 Part II Apache License 2.0）及 [NOTICE](docs/third-party/multica/NOTICE) 原样随附于 `docs/third-party/multica/`。基于本项目的任何构建、修改或再分发均须遵守上游条款（包括保留 Multica 标识、LOGO 与归属信息，以及面向第三方提供托管/商业服务须另行取得上游许可等要求）。
 
-### 待确认
-
-- **本项目根 `LICENSE` 暂未选定**：当前仓库根目录未放置 `LICENSE` 文件，待仓库所有者最终选定具体开源许可后再行补充。
+- **本项目根许可**：仓库根目录未放置独立的 `LICENSE`。上游软件及品牌仍适用前述条款。
